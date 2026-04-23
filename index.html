@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Pro | Gestão Inteligente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .transition-all { transition: all 0.3s ease; }
+        /* Efeito de brilho para o botão de apoio */
+        .btn-support {
+            background: linear-gradient(135deg, #009ee3 0%, #007eb5 100%);
+            box-shadow: 0 4px 15px rgba(0, 158, 227, 0.3);
+        }
+        .btn-support:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 158, 227, 0.5);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-white">Finance<span class="text-emerald-400">Pro</span></h1>
+                <p class="text-slate-400 text-sm">Bem-vindo de volta, João</p>
+            </div>
+            <div class="h-10 w-10 rounded-full bg-emerald-500 flex items-center justify-center font-bold">JS</div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="glass p-6 rounded-2xl">
+                <p class="text-slate-400 text-sm mb-1">Saldo Atual</p>
+                <h2 id="balance" class="text-3xl font-bold text-white">R$ 0,00</h2>
+            </div>
+            <div class="glass p-6 rounded-2xl border-l-4 border-emerald-500">
+                <p class="text-slate-400 text-sm mb-1">Entradas</p>
+                <h2 id="income" class="text-2xl font-bold text-emerald-400">+ R$ 0,00</h2>
+            </div>
+            <div class="glass p-6 rounded-2xl border-l-4 border-rose-500">
+                <p class="text-slate-400 text-sm mb-1">Saídas</p>
+                <h2 id="expense" class="text-2xl font-bold text-rose-400">- R$ 0,00</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="space-y-6">
+                
+                <div class="glass p-6 rounded-2xl border border-blue-500/30">
+                    <h3 class="text-sm font-semibold mb-3 text-blue-400 uppercase tracking-wider">Apoie nosso Projeto</h3>
+                    <p class="text-xs text-slate-400 mb-4">Gostou da ferramenta? Contribua para mantermos o projeto ativo!</p>
+                    <a href="https://mpago.la/1DVa2nE" target="_blank" rel="noopener noreferrer" class="btn-support w-full flex items-center justify-center gap-2 p-3 rounded-xl font-bold text-white transition-all text-sm">
+                        <img src="https://img.icons8.com/color/48/mercado-pago.png" alt="MP" class="w-6 h-6">
+                        APOIAR VIA MERCADO PAGO
+                    </a>
+                </div>
+
+                <div class="glass p-6 rounded-2xl">
+                    <h3 class="text-lg font-semibold mb-4 text-white">Nova Transação</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">Descrição</label>
+                            <input type="text" id="desc" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Ex: Salário, Aluguel...">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">Valor (R$)</label>
+                            <input type="number" id="amount" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="0,00">
+                        </div>
+                        <div class="flex gap-4">
+                            <button onclick="addTransaction('income')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 p-3 rounded-lg font-bold transition-all text-sm">Entrada</button>
+                            <button onclick="addTransaction('expense')" class="flex-1 bg-rose-600 hover:bg-rose-500 p-3 rounded-lg font-bold transition-all text-sm">Saída</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2">
+                <div class="glass p-6 rounded-2xl min-h-[520px]">
+                    <h3 class="text-lg font-semibold mb-4 text-white">Histórico Recente</h3>
+                    <div id="transaction-list" class="space-y-3">
+                        <p class="text-slate-500 text-center py-10">Nenhuma transação registrada.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let transactions = [];
+
+        function addTransaction(type) {
+            const desc = document.getElementById('desc').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+
+            if (!desc || isNaN(amount)) {
+                alert("Por favor, preencha a descrição e o valor corretamente!");
+                return;
+            }
+
+            const transaction = {
+                id: Date.now(),
+                desc,
+                amount: type === 'expense' ? -Math.abs(amount) : Math.abs(amount),
+                type
+            };
+
+            transactions.push(transaction);
+            updateUI();
+            
+            document.getElementById('desc').value = '';
+            document.getElementById('amount').value = '';
+        }
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            updateUI();
+        }
+
+        function updateUI() {
+            const list = document.getElementById('transaction-list');
+            const balanceEl = document.getElementById('balance');
+            const incomeEl = document.getElementById('income');
+            const expenseEl = document.getElementById('expense');
+
+            list.innerHTML = transactions.length === 0 ? '<p class="text-slate-500 text-center py-10">Nenhuma transação registrada.</p>' : '';
+
+            let total = 0, inc = 0, exp = 0;
+
+            transactions.forEach(t => {
+                const isIncome = t.type === 'income';
+                total += t.amount;
+                isIncome ? inc += t.amount : exp += t.amount;
+
+                const item = document.createElement('div');
+                item.className = `flex justify-between items-center p-4 rounded-xl bg-slate-800/50 border border-slate-700 transition-all hover:scale-[1.01]`;
+                item.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="h-10 w-10 rounded-full flex items-center justify-center ${isIncome ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}">
+                            ${isIncome ? '↑' : '↓'}
+                        </div>
+                        <div>
+                            <p class="font-medium text-white text-sm md:text-base">${t.desc}</p>
+                            <p class="text-[10px] md:text-xs text-slate-500 uppercase tracking-tighter">${new Date(t.id).toLocaleDateString()} - ${new Date(t.id).toLocaleTimeString()}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="font-bold text-sm md:text-base ${isIncome ? 'text-emerald-400' : 'text-rose-400'}">
+                            ${isIncome ? '+' : ''}${t.amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                        </span>
+                        <button onclick="deleteTransaction(${t.id})" class="text-slate-500 hover:text-rose-500 transition-colors p-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                list.prepend(item);
+            });
+
+            balanceEl.innerText = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            incomeEl.innerText = `+ ${inc.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+            expenseEl.innerText = `- ${Math.abs(exp).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+        }
+    </script>
+</body>
+</html>
